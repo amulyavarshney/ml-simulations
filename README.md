@@ -1,6 +1,6 @@
 # Interactive machine learning simulations
 
-41 interactive, in-browser simulations covering PCA, t-SNE and UMAP, support vector machines, kernels, support vector regression, the one-class SVM, and model evaluation (validation, leakage and tuning, calibration, decisions from costs and comparing models).
+51 interactive, in-browser simulations covering PCA, t-SNE and UMAP, support vector machines, kernels, support vector regression, the one-class SVM, model evaluation (validation, leakage and tuning, calibration, decisions from costs and comparing models), and clustering in practice (K-means, hierarchical clustering, Gaussian mixture models, EM and BIC).
 
 **Live site:** https://amulyavarshney.github.io/ml-simulations/
 
@@ -98,6 +98,23 @@ Can you trust a model's probabilities, how to turn them into decisions from cost
 | [The paired t-test across CV folds fools you](decisions/cv-t-test/) | Compare two models that are equally good, over and over on fresh data: a paired t-test on cross-validation fold differences cries “different” far too often, and Nadeau and Bengio’s corrected version does not. |
 | [Same accuracy, different errors by group](decisions/group-metrics/) | Choose one threshold for everyone or one per group, and read the approval rate, true positive rate, false positive rate, precision, accuracy and profit that the same model gives for each group of made-up applicants. |
 
+### Clustering in practice and Gaussian mixtures
+
+K-means and hierarchical clustering and where they fail, how the features decide the clusters, Gaussian mixtures and the EM algorithm, choosing K with BIC, and turning clusters into segments a team can act on, on 5,852 real shop customers.
+
+| Simulation | What it shows |
+|---|---|
+| [K-means step by step: assign, update, repeat](clustering/kmeans-steps/) | Watch K-means alternate between giving every point to its nearest centre and moving each centre to the mean of its points. Compare K-means++ with a random start, run 20 starts of each, and see why the inertia only goes down but can stop in a poor place. |
+| [Where K-means fails](clustering/kmeans-fails/) | K-means expects round groups of similar size, on comparable scales. See it go wrong on moons, groups of unequal size, stretched groups, outliers and a feature in huge units, side by side with a Gaussian mixture and with hierarchical clustering, each scored against the true groups. |
+| [Hierarchical clustering: linkage and the dendrogram](clustering/hierarchical/) | Join the two closest groups, again and again, and read the tree that results. Replay the merges one at a time, switch between single, complete, average and Ward linkage, move the cut, and see why single linkage follows two moons but chains through a bridge of points. |
+| [Features decide the clusters (real customers)](clustering/features-decide/) | On 5,852 real shop customers, K-means with K = 4 gives very different segments from the raw, the standardised and the logged and standardised features. Read the cluster sizes and the profile, and see why a silhouette of 0.94 can describe a useless clustering. |
+| [PCA before clustering](clustering/pca-before-clustering/) | Cluster the six customer features directly, or only their first few principal components? See how many components keep the structure, what each one means, how close the two clusterings are, and how whitening can change the answer. |
+| [Gaussian mixtures: soft assignments](clustering/gmm-soft/) | A Gaussian mixture gives every point a probability of belonging to each component instead of one hard label. Change the components on a 2-D cloud, see the responsibilities as blended colours, and see K-means as the round, shrinking limit. |
+| [The EM algorithm, one step at a time](clustering/em-steps/) | Run EM by hand on six customers, one button at a time: the E-step computes responsibilities, the M-step re-estimates means, spreads and weights, and the log-likelihood only goes up. Then run the same loop on a 2-D cloud. |
+| [Covariance types: spherical, diagonal, tied, full](clustering/covariance-types/) | Fit spherical, diagonal, tied and full Gaussian mixtures to tilted clusters. See which ellipses each type can draw, count its free parameters (and how fast full grows with more features), and see which type BIC and AIC prefer on three kinds of data. |
+| [Choosing K with BIC](clustering/choose-k-bic/) | Choose the number of components with BIC and AIC for each covariance type, next to K-means inertia and silhouette, on the real customers. Then shrink reg_covar and watch a component collapse onto a spike of identical customers and fake a great score. |
+| [Profile and name the segments](clustering/profile-segments/) | Start from the five-segment Gaussian mixture of the class on the real customers. Profile every segment by size, medians and share of revenue, give it a name and an action, refit with another K and test its stability, and pick any customer to see how sure the model is. |
+
 ## How it is built
 
 - **Plain static files.** HTML, CSS and vanilla JavaScript with canvas. No framework, no build step, no dependencies, and no network requests, so it also works offline: open `index.html` in a browser or serve the folder.
@@ -117,10 +134,11 @@ Can you trust a model's probabilities, how to turn them into decisions from cost
 - **Logistic regression:** coefficients agree to 1e-8; the wine cross-validation curve agrees to within one validation sample.
 - **Model evaluation:** the fold assignments of K-fold, stratified K-fold, group K-fold and the time-series split are identical to scikit-learn on stored inputs; the rank-based AUC and the ROC curve equal `roc_auc_score` and `roc_curve`; the F statistics and selected columns equal `f_classif` and `SelectKBest`; nearest centroid and k-nearest neighbours give the same predictions as scikit-learn. Property tests check that selection inside the folds stays near 50% on noise, that nested CV is below the best CV score on noise, and that the compact TPE beats random search on a smooth test function.
 - **Model evaluation II:** the Brier score, log-loss and the reliability bins (with their counts) equal `brier_score_loss`, `log_loss` and `calibration_curve`; the isotonic regression thresholds and predictions equal `IsotonicRegression`; Platt scaling equals an unregularised `LogisticRegression` of the label on the score; Gaussian naive Bayes and the k-nearest-neighbour vote profile equal `GaussianNB` and `KNeighborsClassifier`; the exact McNemar p-value equals `scipy.stats.binomtest`, and the chi-square, Student-t and incomplete-beta functions, the paired t-test and the confusion counts by group equal SciPy and scikit-learn. Property tests check that calibration maps never decrease, that Platt scaling and isotonic regression lower the Brier score of an over-confident model, that the best threshold sits near loss / (gain + loss) for calibrated probabilities, that the naive paired t-test over cross-validation folds raises more false alarms than the corrected one, and that the bootstrap interval covers the true difference about 95% of the time.
+- **Clustering:** K-means (from fixed starting centres), hierarchical merge heights and cuts for all four linkages (SciPy), Gaussian mixtures fitted by EM for all four covariance types (means, covariances, weights, log-likelihood, BIC and AIC against scikit-learn from the same start), silhouette, adjusted Rand index and PCA agree with scikit-learn to rounding error; the six-customer EM example and the real-customer BIC of the class model are checked as well.
 - **t-SNE:** the affinity matrix matches scikit-learn to 1e-10 and the first iterations follow its update rule. t-SNE is chaotic, so beyond a few iterations only quality (final KL divergence, trustworthiness) can be compared, not exact positions.
 - **UMAP** is a compact re-implementation of the published recipe (smooth-kNN graph, fuzzy union, spectral start, edge-sampled SGD, transform of new points), **not** the `umap-learn` package, and is not bit-identical to it. Its curve parameters match SciPy's curve fit, and its graph and layout are checked by property tests.
 
-To regenerate the reference values (needs Python with numpy, scipy, scikit-learn): `python3 tests/make_reference_core.py`, `make_reference_svm.py`, `make_reference_embed.py`, `make_reference_eval.py` and `make_reference_decide.py`.
+To regenerate the reference values (needs Python with numpy, scipy, scikit-learn): `python3 tests/make_reference_core.py`, `make_reference_svm.py`, `make_reference_embed.py`, `make_reference_eval.py`, `make_reference_decide.py` and `make_reference_cluster.py`. The customer table of the clustering pages is rebuilt from the UCI download by `tests/build_retail_customers.py` and `tests/make_retail_data.py`.
 
 ## Run it locally
 
@@ -143,6 +161,7 @@ One-time setup in the repository on GitHub: **Settings → Pages → Build and d
 
 ## Data and credits
 
+- UCI **Online Retail II** (Chen, 2019, https://doi.org/10.24432/C5CG6D, CC BY 4.0): the clustering pages use a table of 5,852 customers (recency, orders, spend, distinct products, average order value, tenure) built from its invoices (cleaning rules in `tests/build_retail_customers.py`).
 - UCI **Wine** recognition data (Forina et al., 1991) and UCI **Optical Recognition of Handwritten Digits** (Alpaydin & Kaynak), both CC BY 4.0, loaded through scikit-learn and embedded in `assets/data/`.
 - The customer-message corpus in the text simulation, the churn table and customer data in the evaluation pages, and the loan tables in the calibration, decision and model-comparison pages, are made up (generated in your browser).
 - Some of the SVM pages point to StatQuest (Josh Starmer) videos on support vector machines as background viewing. The videos are cited, not reproduced; the examples and code here are original.
