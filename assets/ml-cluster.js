@@ -116,6 +116,8 @@
  * ---------------------------------------------------------------- METRICS AND PROFILES
  *  ML.silhouette(X, labels, opts?) -> mean silhouette (exact, Euclidean, same as sklearn.metrics.silhouette_score; a one-point cluster
  *      scores 0). opts.sample = m uses m rows chosen with opts.seed (default 1), like sample_size in scikit-learn.
+ *      NOISE (label -1, from DBSCAN or HDBSCAN): by default it is just another label, so the noise points form ONE extra cluster (what scikit-learn does
+ *      and what Session 9 calls "all points"). opts.ignoreNoise = true leaves every row with a negative label out first ("non-noise"; the sample, if any, is drawn from the rest).
  *  ML.silhouetteSamples(X, labels, opts?) -> {s [one per used row], idx [row numbers used], mean}
  *  ML.ari(a, b) -> adjusted Rand index of two labelings (1 = same partition, about 0 = chance; label numbers do not matter)
  *  ML.inertia(X, labels, centers?) -> sum of squared distances to the cluster centres (the means of each cluster if centers is omitted)
@@ -614,7 +616,10 @@
   out.silhouetteSamples = function (X, labels, o) {
     o = o || {}; const F = flatten(X), { A, n, d } = F; if (labels.length !== n) throw new Error('labels and rows differ in length');
     let idx = null; const m = o.sample;
-    if (m && m < n) { const all = Array.from({ length: n }, (_, i) => i), r = ML.rng(o.seed == null ? 1 : o.seed); for (let i = 0; i < m; i++) { const j = i + Math.min(n - i - 1, Math.floor(r() * (n - i))); const t = all[i]; all[i] = all[j]; all[j] = t; } idx = all.slice(0, m).sort((a, b) => a - b); }
+    // ignoreNoise: rows labelled -1 (or any negative label) are left out first, as if they were not in the table (a sample is then drawn from the rest)
+    const pool = o.ignoreNoise ? Array.from({ length: n }, (_, i) => i).filter((i) => labels[i] >= 0) : null, np = pool ? pool.length : n;
+    if (m && m < np) { const all = pool ? pool.slice() : Array.from({ length: n }, (_, i) => i), r = ML.rng(o.seed == null ? 1 : o.seed); for (let i = 0; i < m; i++) { const j = i + Math.min(np - i - 1, Math.floor(r() * (np - i))); const t = all[i]; all[i] = all[j]; all[j] = t; } idx = all.slice(0, m).sort((a, b) => a - b); }
+    else if (pool) idx = pool;
     const use = idx || Array.from({ length: n }, (_, i) => i), N = use.length, B = new Float64Array(N * d), lab = new Array(N);
     for (let i = 0; i < N; i++) { for (let j = 0; j < d; j++) B[i * d + j] = A[use[i] * d + j]; lab[i] = labels[use[i]]; }
     const { code, K } = densify(lab), cnt = new Int32Array(K); for (let i = 0; i < N; i++) cnt[code[i]]++;

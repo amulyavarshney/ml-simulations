@@ -10,6 +10,7 @@ window.SIMS = {
     { id: 'evaluation', name: 'Model evaluation I: validation, leakage and tuning', session: '5', blurb: 'Why one split is a lottery, choosing folds that match the data, leakage through preprocessing and through features, tuning without fooling yourself, and reading learning and validation curves.' },
     { id: 'decisions', name: 'Model evaluation II: calibration, decisions and comparing models', session: '6', blurb: 'Can you trust a model\'s probabilities, how to turn them into decisions from costs, and how to say with evidence that one model is really better than another.' },
     { id: 'clustering', name: 'Clustering in practice and Gaussian mixtures', session: '8', blurb: 'K-means and hierarchical clustering and where they fail, how the features decide the clusters, Gaussian mixtures and the EM algorithm, choosing K with BIC, and turning clusters into segments a team can act on, on 5,852 real shop customers.' },
+    { id: 'clustering-density', name: 'Clustering II: density-based methods and evaluating clusters', session: '9', blurb: 'DBSCAN with core, border and noise points, choosing eps with the k-distance plot, delivery hotspots on 20,640 California block groups, HDBSCAN for groups of different density, the silhouette, Davies-Bouldin and Calinski-Harabasz scores, stability across seeds and samples, a scorecard on 5,852 real customers, and how to choose a method.' },
   ],
   items: [
     /* ---------------- Session 1: PCA ---------------- */
@@ -921,6 +922,158 @@ window.SIMS = {
         'Type your own name and action for a segment. Clear one action and watch the <b>Explainable</b> line change.',
         'Refit with K = 4, then K = 6, and press <b>Check stability</b> each time. Which K would you give to the marketing team, and why?'],
       from: 'Session 8 · slides 34–39 (Live Python Step 7, names and actions, the Champions, soft assignment, what can go wrong)',
+    },
+
+    /* ---------------- Session 9: density-based clustering and evaluating clusters (first drafts: the page, the notes and the lesson come from the Session 9 simulation agents) ---------------- */
+    {
+      cat: 'clustering-density', slug: 'dbscan-steps', session: 9, title: 'DBSCAN: core, border and noise', short: 'DBSCAN: core, border, noise', libs: ['cluster', 'density', 'clusterui', 'densityui'],
+      tags: ['dbscan', 'core point', 'border point', 'noise', 'eps', 'min_samples'],
+      blurb: 'Watch DBSCAN decide, point by point, which points are core, which are border and which are noise. Change eps and min_samples on twelve points you can check by hand, then replay the algorithm one step at a time.',
+      notice: [
+        'With eps = 1.1 and min_samples = 3 the 12 points give <b>5 core, 3 border and 4 noise</b> points in 2 clusters. E has only 2 points within 1.1 (itself and D), so it is a border point, not core.',
+        '<b>min_samples counts the point itself.</b> At min_samples 4 only D is core, and A is noise although B and C are within 1.1 of it: B and C are border points, and a border point does not pass the cluster on.',
+        'At eps 2.0 there are 2 clusters. At eps 2.3 the point K (5, 3) becomes core and joins the two groups into <b>one cluster</b>: chaining.',
+        'The replay of the first run has 15 steps. F is marked noise in step 7 and claimed as a border point by core G in step 9, so "noise" in the log means "noise for now".',
+        'Border points can depend on the order. In the 7-point set D touches two clusters and joins the one that reaches it first; tick <i>Visit the points in reverse order</i> and it moves.'],
+      tryit: [
+        'Answer the Predict question, then press <i>Start over</i> and <i>Step</i> through the first run. Watch step 5 (E is border and queues nothing) and step 9 (F is claimed from noise).',
+        'Choose <i>Run 3</i> (eps 2.0) and then <i>Run 4</i> (eps 2.3) under "The six runs from the notes": clusters fall from 2 to 1. Which point is the bridge?',
+        'Choose <i>Run 5</i> (min_samples 4) and move the <i>Point</i> slider to A. Read why A is noise.',
+        'Choose the 7-point data set, step 8 times, then tick <i>Visit the points in reverse order</i> and compare which cluster D joins.'], from: 'Session 9 · slides 6–12 (the DBSCAN idea, the 12 points by hand, Poll 2, the eps ladder, chaining and min_samples 4) · Live Python Step 2 (slide 12)',
+    },
+    {
+      cat: 'clustering-density', slug: 'k-distance', session: 9, title: 'Choosing eps with the k-distance plot', short: 'Choosing eps (k-distance)', libs: ['cluster', 'density', 'california', 'clusterui', 'densityui'],
+      tags: ['k-distance', 'knee', 'kneedle', 'eps', 'dbscan'],
+      blurb: 'Sort every point by the distance to its k-th neighbour and look for the knee in the curve. Drag the eps line, see how many points become core, and compare the knee with the radius the business actually needs.',
+      notice: [
+        'A point is core <b>exactly when its k-distance is at most eps</b>, so the share of the curve under the orange line is the share of core points. The readouts "Points with k-distance ≤ eps" and "Core points in DBSCAN" always agree.',
+        '12 points, k = 3: the knee is 2.236, the first value after the jump from 2.0. eps 2.0 gives 2 clusters (8 core points), eps 2.236 gives 1 (9 core points), so take a value just below the knee.',
+        'California block groups, k = 10, haversine in km: the knee is <b>10.05 km</b> (rank quantile 0.942), the business radius is 5 km. At 5 km the largest cluster spans 121 × 214 km and San Diego stays apart; at the knee it spans 228 × 252 km and joins Los Angeles, 179 km away.',
+        'The knee moves with k: 3.82 km at k = 2, 10.05 km at k = 10, 14.90 km at k = 30. It is a guide, not the answer.'],
+      tryit: [
+        'Answer the Predict question, tick <i>Show the knee</i>, then press <i>Set eps to the knee</i> and <i>Set eps to 2.0</i>. How many clusters at each?',
+        'Click the round handle on the line and press <code>Home</code>, <code>End</code> and <code>↑</code>. Do the two counts "Points with k-distance ≤ eps" and "Core points in DBSCAN" ever differ?',
+        'Choose the California data, press <i>Set eps to 5 km</i>, then press <code>↑</code> on the handle from 9.8 to 9.9 km: the largest cluster jumps from 8,861 to 10,449 block groups and San Diego joins Los Angeles.',
+        'Choose <i>Toy: two moons + 10% noise</i>, set eps to the knee and read the ARI against the generator (about 0.92 on the first data), then drag the line down to 0.15 (about 0.05).'], from: 'Session 9 · slides 13–14 (the k-distance plot and the knee) · Live Python Step 3 (slide 14)',
+    },
+    {
+      cat: 'clustering-density', slug: 'geo-hotspots', session: 9, title: 'Delivery hotspots on a map', short: 'Delivery hotspots', libs: ['cluster', 'density', 'california', 'pinned9', 'clusterui', 'densityui', 'evalui'],
+      tags: ['dbscan', 'haversine', 'geographic data', 'k-means', 'hdbscan', 'chaining'],
+      blurb: 'Run DBSCAN with exact great-circle distances on 20,640 California block groups and move eps in kilometres. Compare the hotspots with K-means hubs and with HDBSCAN, and see how one eps can chain a whole metropolis into one cluster.',
+      notice: [
+        'At eps 5 km and min_samples 10 DBSCAN finds <b>86 clusters</b> and calls <b>9.1%</b> of the 20,640 block groups noise. The largest cluster has 8,530 block groups and spans <b>121 km north to south and 214 km east to west</b> (longest distance 215 km): the Los Angeles basin and the Inland Empire are chained together. At eps 10 km it has 10,451 block groups and spans 228 by 252 km.',
+        'The noise share is a result, not a setting: eps 1, 2, 3, 4, 5, 7 and 10 km give <b>75.0, 25.1, 15.0, 12.0, 9.1, 6.2 and 3.9%</b> noise. The class table on the page computes all seven in your browser with exact haversine distances and equals the scikit-learn run.',
+        'K-means with the 10 class hubs leaves <b>54.9%</b> of the block groups more than 25 km from a hub (great-circle distances; 54.3% on the flat map it was fitted on) and 24.4% beyond 50 km. At eps 5 km, 84% of the block groups far from a hub are in a DBSCAN cluster, not noise. A fresh K-means fit at K = 10 leaves about 52% to 64% (20 tries), so quote the class run.',
+        'HDBSCAN (scikit-learn class labels, eom): min_cluster_size 30, 100 and 300 give <b>61, 23 and 6 clusters</b> and 17.1%, 32.8% and 22.9% noise. They are fixed labels, because fitting 20,640 points takes about 10 s. At 300 the largest cluster is again 201 km wide.',
+        'The flat map is exact only near 37° N and a few per cent off elsewhere; every distance, extent and neighbourhood on this page is exact great-circle. The k-distance knee for min_samples 10 is 10.05 km, but a hub serves about 5 km: let the business decide eps.'],
+      tryit: [
+        'Answer the Predict question, then read "More than 25 km from a hub" in the K-means box. How many block groups are far from a hub but not noise?',
+        'Move eps from 1 km to 10 km and watch the noise share and "Longest distance inside it". At which eps does the largest cluster first pass 100 km?',
+        'Set eps to 5 km, then raise min_samples from 10 to 30. What happens to the noise share and to the longest distance inside the largest cluster?',
+        'Choose HDBSCAN (class) and compare min_cluster_size 30, 100 and 300. Which one keeps the largest cluster smallest, and what does it do to the noise?'],
+      from: 'Session 9 · slides 3–5 (Poll 1, ten K-means hubs), slides 15–17 (Poll 3, DBSCAN on the map) and slide 23 (HDBSCAN on California) · Live Python Steps 1 and 4',
+    },
+    {
+      cat: 'clustering-density', slug: 'varying-density', session: 9, title: 'One eps versus varying density', short: 'One eps vs varying density', libs: ['cluster', 'density', 'clusterui', 'densityui', 'evalui'],
+      tags: ['dbscan', 'hdbscan', 'varying density', 'min_cluster_size', 'adjusted rand index'],
+      blurb: 'Three groups of very different density plus noise: no single eps finds all three, HDBSCAN can. Drag eps for DBSCAN, change min_cluster_size for HDBSCAN, and score both and K-means against the true groups. A second data set, two moons, shows where one eps is enough.',
+      notice: [
+        'On the default data (450 points: 84 tight, 117 medium, 217 sparse and 32 noise) DBSCAN with min_samples 5 never finds all three groups. eps 0.2 gives 5 clusters, 50% noise and ARI <b>0.37</b>; eps 0.66 gives 2 clusters and ARI <b>0.73</b>, the best over the whole eps grid, because the tight and the medium group are only 0.32 apart and merge from eps 0.33.',
+        'Typical values over 20 random data sets (they change with the seed): the best DBSCAN ARI is <b>0.71 to 0.75</b> (best eps 0.53 to 0.88); HDBSCAN with min_cluster_size 10 gets <b>0.89 to 0.94</b> and finds exactly 3 clusters on 20 of 20 sets; K-means with K = 3 gets 0.40 to 0.45.',
+        'Noise is scored apart: every noise point, in the truth and in the clustering, is a group of its own. Counting noise as one group would give 0.78 instead of 0.37 at eps 0.2, because the thrown-away sparse group stays together. Even a method that knows the groups reaches only about 0.95 here, since 10 uniform noise points fall inside the sparse group.',
+        'HDBSCAN still has settings. With min_samples equal to min_cluster_size, sizes 5 to 15 give 3 clusters on all 20 sets but size 30 on only 3 of 20; the leaf selection at size 10 gives 9 clusters, 51% noise and ARI 0.17. At eps 0.2 DBSCAN noise grows with min_samples (23% at 2, 50% at 5, 58% at 20); HDBSCAN noise stays at 2% to 3%.',
+        'On the two-moons data set (one density) DBSCAN works: ARI <b>0.93</b> at eps 0.30, HDBSCAN 0.91 and K-means 0.17. Even there the ARI is above 0.9 only for eps 0.26 to 0.39; at 0.40 the moons become one cluster.'],
+      tryit: [
+        'Answer the Predict question. Which eps gives the best DBSCAN score, and which two groups does it merge?',
+        'Choose Look at: Zoom and move eps from 0.32 to 0.33. What happens to the tight and the medium group?',
+        'Raise HDBSCAN min_cluster_size to 30 (min_samples stays equal), then untick that box and set min_samples to 5. Which setting breaks it?',
+        'Switch to two moons and drag along the plot "ARI against eps". How wide is the window of eps where DBSCAN scores above 0.9?'],
+      from: 'Session 9 · slides 19 and 25–26 (why one eps fails, Poll 4 and its answer)',
+    },
+    {
+      cat: 'clustering-density', slug: 'hdbscan-how', session: 9, title: 'How HDBSCAN builds its clusters', short: 'How HDBSCAN works', libs: ['cluster', 'density', 'clusterui', 'densityui'],
+      tags: ['hdbscan', 'mutual reachability', 'minimum spanning tree', 'condensed tree', 'stability', 'eom'],
+      blurb: 'Follow HDBSCAN from core distances to mutual reachability, the minimum spanning tree, the hierarchy and the condensed tree, and see which clusters it keeps and why. Seven steps on a by-hand example of eight points and on 100 points of different density.',
+      notice: [
+        'The eight points 7, 13, 20, 21, 31, 32, 34, 36 (min_samples = min_cluster_size = 3) reproduce the hand numbers: core distances 13, 7, 7, 8, 3, 2, 2, 4; spanning-tree weights 2, 3, 4, 7, 8, 10, 13; stabilities 0.777 (root), 0.075 and 0.850; probability 0 for the point 7 and 0.75 for the point 36.',
+        'Raising min_samples can only keep or enlarge every core distance. On the 100 points (min_cluster_size 8) the median core distance is 0.33, 0.60, 1.25 and 1.97 for min_samples 3, 5, 12 and 20, with 3, 3, 5 and 30 noise points (over 20 draws the mean noise is 3.4, 3.8, 9.4 and 22.9). Noise can dip at one step, but the trend is up.',
+        'No single cut finds all three groups: the broad group dissolves at λ about 0.82, before the two dense groups separate at λ = 2.28. HDBSCAN reads each group from its own level.',
+        'At min_cluster_size 8 and min_samples 5, eom keeps 3 clusters and 3 noise points (ARI 0.92, noise scored apart); leaf keeps 5 clusters and 23 noise points (ARI 0.46) because it also keeps small pieces of the broad group. Over 20 draws eom gives 3.8 noise points on average and leaf 16.8.',
+        'The numbers come from the library function that equals scikit-learn\'s HDBSCAN (labels, probabilities, condensed tree, stabilities). With many tied distances scikit-learn itself can differ by one point.'],
+      tryit: [
+        'Choose <b>Eight points on a line</b>, step <b>1 Core</b>, and set <b>Point A</b> to "the point 13": its core distance is 7. In step <b>2 Reach</b> take A = the point 7 and B = the point 13: the distance is 6 but the mutual reachability distance is 13.',
+        'On the 100 points go to step <b>4 Cut</b> and press <b>Play λ upwards</b>. Watch the broad group fall apart into single points before the two dense groups have separated.',
+        'In step <b>6 Select</b> click the bars of the condensed tree and compare each stability S with the total of its children. Then switch <b>cluster_selection_method</b> to <i>leaf</i> and read how clusters and noise change.',
+        'Drag <b>min_samples</b> from 3 to 20 with min_cluster_size 8 and read the core distances and the noise points. Then set min_cluster_size to 20: the tight group has only 19 points, so it can no longer be a cluster and joins the other dense group.'],
+      from: 'Session 9 · slides 20–24 (core distance and mutual reachability, the tree and stability, three settings, California) · Live Python Step 5 (slide 24)',
+    },
+    {
+      cat: 'clustering-density', slug: 'evaluate-metrics', session: 9, title: 'Silhouette, Davies-Bouldin and Calinski-Harabasz', short: 'Silhouette, DB and CH scores', libs: ['cluster', 'density', 'clusterui', 'densityui'],
+      tags: ['silhouette', 'davies-bouldin', 'calinski-harabasz', 'noise', 'cluster validity'],
+      blurb: 'Score the same clustering with the silhouette, Davies-Bouldin and Calinski-Harabasz, with and without the noise points. See which shapes these scores reward and why a lower noise share can be a trap.',
+      notice: [
+        'Two moons (300 points): the correct clustering has a silhouette of 0.325, K-means with K = 2 has 0.483, and its adjusted Rand index is 0.22. Over 20 draws K-means scores higher in 20 of 20: 0.48 to 0.49 against 0.32 to 0.33. Davies-Bouldin (0.788 against 1.179, lower is better) and Calinski-Harabasz (435 against 190) prefer K-means too.',
+        'Blobs plus noise, DBSCAN with eps 0.5 and min_samples 5 (9.0% noise): silhouette 0.634 with the noise as one group and 0.755 without it; Davies-Bouldin 1.832 and 0.336; Calinski-Harabasz 311 and 1,370. Leaving points out always looks better, so quote the noise share next to every score.',
+        'Same partition, fewer points: on unequal blobs with K-means K = 3, calling the worst 25% of the points noise lifts the non-noise silhouette from 0.486 to 0.616 and lowers Davies-Bouldin from 0.892 to 0.630, while the all-points silhouette falls to 0.382. Calinski-Harabasz hardly moves (399 to 408).',
+        'Davies-Bouldin is lower-is-better. On round blobs K-means gives 0.831, 0.402, 0.738, 0.986 for K = 2 to 5: lowest at the true K = 3, where the silhouette (0.705) and Calinski-Harabasz (1,043) are highest.',
+        'Two rings: the correct clustering scores a silhouette of 0.011, Davies-Bouldin 514 (both centres coincide) and Calinski-Harabasz 0.0006; K-means with K = 2 scores 0.349, 1.214 and 174 with an adjusted Rand index of 0.00.'],
+      tryit: [
+        'Press an answer in <b>Predict first</b>, or choose <b>Two moons</b> with <b>K-means</b> and K = 2. Read the table: which of the three scores prefers the wrong clustering?',
+        'Stay on <b>Two moons</b> and click <b>DBSCAN</b> (eps 0.4, min_samples 5). The adjusted Rand index is 1.00 and the scores drop to those of the true groups. Then click <b>HDBSCAN</b>.',
+        'Choose <b>Blobs plus noise</b> and <b>DBSCAN</b>. Compare "all points" with "non-noise" in the table, then switch <b>Leave noise out</b> and watch the silhouette plot lose its grey group.',
+        'Choose <b>Unequal blobs</b>, <b>K-means</b> with K = 3 and drag <b>Call the worst points noise</b> to 25%. Which scores improve when you only throw points away?'],
+      from: 'Session 9 · slides 27–29 (silhouette, Davies-Bouldin and Calinski-Harabasz, the noise share) · Live Python Step 6 (slide 30)',
+    },
+    {
+      cat: 'clustering-density', slug: 'cluster-stability', session: 9, title: 'Stability across seeds and samples', short: 'Stability across seeds, samples', libs: ['cluster', 'density', 'retail', 'clusterui', 'densityui', 'evalui'],
+      tags: ['stability', 'adjusted rand index', 'subsamples', 'seeds', 'k-means', 'hdbscan'],
+      blurb: 'Refit the same data with other random starts and other random 80% samples, and measure how often two fits agree (adjusted Rand index, ARI). Learn when a high stability means a good clustering and when it only means an empty or trivial answer.',
+      notice: [
+        'Opening state: K-means, K = 5, on a random sample of 1,500 customers, 20 random 80% subsamples: mean ARI <b>0.896</b> (lowest pair 0.728, highest 0.989). The class run on all 5,852 customers gave 0.920 (0.770 to 0.992). Over 20 random draws of the sample this setting gives 0.68 to 0.93 (median 0.86), so a stability number is itself a noisy estimate.',
+        'A 1,500 sample is harsher than all 5,852 customers. Typical values on the sample (median over 20 draws): Gaussian mixture 0.73, Ward 0.53. With <i>Data</i> on all 5,852 customers the page gives K-means 0.927, mixture 0.902, Ward 0.497 against the class 0.920, 0.900, 0.506.',
+        'HDBSCAN with min_cluster_size 300 scores a perfect <b>1.000</b> because it finds no cluster at all in any 80% subsample (100% noise, 0 clusters in 20 of 20 fits): an empty answer agrees with itself. On all 5,852 customers it finds 2 clusters and 77.0% noise, and on 90% subsamples it finds 2 clusters again (stability 0.986).',
+        'Stability is not correctness. On two moons K-means with K = 2 has a stability of 0.982 and an ARI of only 0.239 with the true moons; HDBSCAN (min_cluster_size 8) has 0.997 and 0.998. On one round blob with no groups, K-means K = 3 drops to 0.729.',
+        'Ward and HDBSCAN have no random start, so across runs they always score 1.000. K-means across seeds on the sample: 0.928 with one start per fit, 0.983 with ten.'],
+      tryit: [
+        'Press the second answer under <i>Predict first</i>, or set <i>Method</i> to HDBSCAN and <i>min_cluster_size</i> to 300. Read the red warning and the bars under the histogram: every fit found 0 clusters. Then lower min_cluster_size to 30 (0.885, 39.0% noise).',
+        'Press <i>Repeat 5 times</i> on K-means and on the mixture, then set <i>Data</i> to all 5,852 customers. See how much a stability number moves from draw to draw and from sample to full data.',
+        'Set <i>Data</i> to <i>Toy: two moons</i>, <i>Method</i> K-means (K = 2) and compare the stability with "ARI vs true groups"; then switch to HDBSCAN. Try <i>Toy: one round blob</i> too.',
+        'Set <i>Compare fits across</i> to Runs (seeds) with K-means and change <i>Starts per fit</i> from 1 to 3 and to 10. Click squares in the heat map to see which two fits disagree and why.'],
+      from: 'Session 9 · slides 31–32 and 35 (the stability protocol, K-means stability by K) · Live Python Step 7 (slide 32)',
+    },
+    {
+      cat: 'clustering-density', slug: 'customer-scorecard', session: 9, title: 'Comparing four methods on real customers', short: 'Customer scorecard', libs: ['cluster', 'density', 'retail', 'pinned9', 'clusterui', 'densityui', 'evalui'],
+      tags: ['scorecard', 'k-means', 'gmm', 'ward', 'hdbscan', 'silhouette', 'davies-bouldin', 'stability'],
+      blurb: 'Compare K-means, a Gaussian mixture, Ward linkage and HDBSCAN on 5,852 real customers with the silhouette, Davies-Bouldin, Calinski-Harabasz, stability and the noise share, and see that the scores disagree. Read a profile, then write a one-paragraph recommendation.',
+      notice: [
+        'The five class rows are recomputed here from the scikit-learn labels. Silhouette (all points) 0.341, 0.266, 0.293, 0.160, 0.028; on non-noise points 0.341, 0.266, 0.293, 0.344, 0.533; Davies-Bouldin 0.955, 1.202, 1.038, 0.905, 0.704; Calinski-Harabasz 4,757, 2,879, 3,848, 2,994, 2,159; noise 0, 0, 0, 28.4%, 77.0%.',
+        'The scores disagree. The silhouette on all points and Calinski-Harabasz pick K-means K = 5. Davies-Bouldin, the silhouette on non-noise points and stability pick HDBSCAN 300, which gives no segment to 77.0% of the customers. Those 4,504 noise customers hold 96.8% of the revenue.',
+        'Drag min_cluster_size from 100 to 300: the noise share climbs from 28.4% to 77.0% while the silhouette on non-noise points climbs from 0.344 to 0.533 and Davies-Bouldin falls from 0.905 to 0.704, but the silhouette on all points falls from 0.160 to 0.028. A score computed after dropping points improves as you drop more.',
+        'Switch Davies-Bouldin and Calinski-Harabasz to "All points" (noise as one cluster): HDBSCAN 100 and 300 score 2.274 and 1.148, and K-means (0.955) wins. Ward has a middling silhouette (0.293) but a stability of 0.506. The stability of HDBSCAN 300 (1.000) is that of an empty answer: it finds no cluster in any 80% subsample.',
+        'The naming rule gives five different names for the mixture (118 Champions, £28,106 median spend) but repeats "Loyal regulars" three times for K-means (the top K-means cluster has a median spend of £9,794, under the £10,000 line) and twice for Ward.'],
+      tryit: [
+        'Answer <i>Predict first</i>, then read the <i>Would choose</i> row under the table: which method wins each column, and how much noise does each winner have?',
+        'Drag <i>min_cluster_size</i> from 50 up to 300 (or press the two class buttons) and watch the Noise column and the two silhouette columns.',
+        'Switch <i>How noise is scored</i> to All points and see which method Davies-Bouldin picks now.',
+        'Pick HDBSCAN 300, then the Gaussian mixture, in <i>Profile and scatter of</i>: compare the revenue held by the noise group with the revenue held by the 118 Champions. Then fill in the three blanks of the recommendation and watch the self-check.'],
+      from: 'Session 9 · slides 30 and 33–34 (the scorecard, Poll 5 and its answer) · Live Python Step 6 (slide 30)',
+    },
+    {
+      cat: 'clustering-density', slug: 'choose-method', session: 9, title: 'Choosing a clustering method', short: 'Choosing a method', libs: ['cluster', 'density', 'clusterui', 'densityui', 'evalui'],
+      tags: ['k-means', 'gmm', 'hierarchical', 'dbscan', 'hdbscan', 'method choice'],
+      blurb: 'Say what you know about your data (shape, noise, density, number of clusters, soft membership, size, explanation) and get a ranked list of K-means, GMM, Ward, DBSCAN and HDBSCAN from a score table you can read, with a reason for each. Then check the advice on seven toy shapes with all five methods side by side.',
+      notice: [
+        'The ranking is a plain sum: every row you tick adds a whole number from +2 to −2 to each method, and the table gives a reason for each number. Curved shapes plus noise give DBSCAN and HDBSCAN <b>+4</b>, GMM −2, K-means and Ward −3.',
+        'Two moons with noise, K = 2 known, defaults, mean ARI over 20 seeds (noise scored apart): DBSCAN <b>0.90</b>, HDBSCAN 0.83, GMM 0.39, Ward 0.29, K-means <b>0.19</b>. At seed 1 the two density methods score 0.92 and 0.93.',
+        'On seven toy shapes the guide\'s first group holds the best method on 6 and is within 0.05 on the seventh (stretched strips: GMM 0.90, HDBSCAN 0.95). Of 48 pairs that guide and evidence both separate, 47 are ordered alike. The exception: the guide puts GMM above DBSCAN on varying density (0.51 against 0.71).',
+        'Defaults are not tuned. HDBSCAN on moons with noise (seed 1) scores 0.93 with min_cluster_size 5, 0.40 with 40 and 0.02 with 2.',
+        'ARI needs true groups, which you will not have. Noise scored apart is harsh on K-means: on round blobs with noise it scores 0.85, but <b>1.00</b> on the real groups only. For real customers, follow the Assignment 2 task 1 recipe.'],
+      tryit: [
+        'Answer the Predict box, then read the five ARI chips and the green outline on the best card.',
+        'Under <i>Start from a case</i> choose B, then A, then C, and read the ranked list each time: K-means +5, HDBSCAN +7, GMM +2.',
+        'Choose <i>Round blobs</i> and move <i>K given to K-means, GMM and Ward</i> to 2, 5 and 8. DBSCAN and HDBSCAN do not move.',
+        'Choose <i>Two moons with noise</i>, move <i>HDBSCAN min_cluster_size</i> to 2, 5, 15 and 40, then press <i>Run seeds 1 to 20 on this data set</i>.'],
+      from: 'Session 9 · slides 36–41 (the decision guide, pair task, Poll 6, the Assignment 2 recipe) · Live Python Step 8 (slide 38)',
     },
   ],
 };
