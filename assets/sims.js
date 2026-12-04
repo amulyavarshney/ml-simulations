@@ -939,7 +939,7 @@ window.SIMS = {
         'Answer the Predict question, then press <i>Start over</i> and <i>Step</i> through the first run. Watch step 5 (E is border and queues nothing) and step 9 (F is claimed from noise).',
         'Choose <i>Run 3</i> (eps 2.0) and then <i>Run 4</i> (eps 2.3) under "The six runs from the notes": clusters fall from 2 to 1. Which point is the bridge?',
         'Choose <i>Run 5</i> (min_samples 4) and move the <i>Point</i> slider to A. Read why A is noise.',
-        'Choose the 7-point data set, step 8 times, then tick <i>Visit the points in reverse order</i> and compare which cluster D joins.'], from: 'Session 9 · slides 6–12 (the DBSCAN idea, the 12 points by hand, Poll 2, the eps ladder, chaining and min_samples 4) · Live Python Step 2 (slide 12)',
+        'Choose the 7-point data set, step 8 times, then tick <i>Visit the points in reverse order</i> and compare which cluster D joins.'], from: 'Session 9 · slides 3–7 (the DBSCAN idea, the 12 points by hand, E as a border point, chaining and min_samples 4) · Live Python Step 2 (slide 7)',
     },
     {
       cat: 'clustering-density', slug: 'k-distance', session: 9, title: 'Choosing eps with the k-distance plot', short: 'Choosing eps (k-distance)', libs: ['cluster', 'density', 'california', 'clusterui', 'densityui'],
@@ -954,7 +954,7 @@ window.SIMS = {
         'Answer the Predict question, tick <i>Show the knee</i>, then press <i>Set eps to the knee</i> and <i>Set eps to 2.0</i>. How many clusters at each?',
         'Click the round handle on the line and press <code>Home</code>, <code>End</code> and <code>↑</code>. Do the two counts "Points with k-distance ≤ eps" and "Core points in DBSCAN" ever differ?',
         'Choose the California data, press <i>Set eps to 5 km</i>, then press <code>↑</code> on the handle from 9.8 to 9.9 km: the largest cluster jumps from 8,861 to 10,449 block groups and San Diego joins Los Angeles.',
-        'Choose <i>Toy: two moons + 10% noise</i>, set eps to the knee and read the ARI against the generator (about 0.92 on the first data), then drag the line down to 0.15 (about 0.05).'], from: 'Session 9 · slides 13–14 (the k-distance plot and the knee) · Live Python Step 3 (slide 14)',
+        'Choose <i>Toy: two moons + 10% noise</i>, set eps to the knee and read the ARI against the generator (about 0.92 on the first data), then drag the line down to 0.15 (about 0.05).'], from: 'Session 9 · slide 8 (the k-distance plot and the knee) · Live Python Step 3 (optional; its first line is on slide 9)',
     },
     {
       cat: 'clustering-density', slug: 'geo-hotspots', session: 9, title: 'Delivery hotspots on a map', short: 'Delivery hotspots', libs: ['cluster', 'density', 'california', 'pinned9', 'clusterui', 'densityui', 'evalui'],
@@ -971,7 +971,7 @@ window.SIMS = {
         'Move eps from 1 km to 10 km and watch the noise share and "Longest distance inside it". At which eps does the largest cluster first pass 100 km?',
         'Set eps to 5 km, then raise min_samples from 10 to 30. What happens to the noise share and to the longest distance inside the largest cluster?',
         'Choose HDBSCAN (class) and compare min_cluster_size 30, 100 and 300. Which one keeps the largest cluster smallest, and what does it do to the noise?'],
-      from: 'Session 9 · slides 3–5 (Poll 1, ten K-means hubs), slides 15–17 (Poll 3, DBSCAN on the map) and slide 23 (HDBSCAN on California) · Live Python Steps 1 and 4',
+      from: 'Session 9 · slide 2 (ten K-means hubs), slides 9–10 (DBSCAN on the map) and slide 16 (HDBSCAN on California) · Live Python Steps 3 and 4 (slide 9) and Step 1 (optional)',
     },
     {
       cat: 'clustering-density', slug: 'varying-density', session: 9, title: 'One eps versus varying density', short: 'One eps vs varying density', libs: ['cluster', 'density', 'clusterui', 'densityui', 'evalui'],
@@ -988,7 +988,7 @@ window.SIMS = {
         'Choose Look at: Zoom and move eps from 0.32 to 0.33. What happens to the tight and the medium group?',
         'Raise HDBSCAN min_cluster_size to 30 (min_samples stays equal), then untick that box and set min_samples to 5. Which setting breaks it?',
         'Switch to two moons and drag along the plot "ARI against eps". How wide is the window of eps where DBSCAN scores above 0.9?'],
-      from: 'Session 9 · slides 19 and 25–26 (why one eps fails, Poll 4 and its answer)',
+      from: 'Session 9 · slide 11 (why one eps fails when density varies)',
     },
     {
       cat: 'clustering-density', slug: 'hdbscan-how', session: 9, title: 'How HDBSCAN builds its clusters', short: 'How HDBSCAN works', libs: ['cluster', 'density', 'clusterui', 'densityui'],
@@ -1005,7 +1005,7 @@ window.SIMS = {
         'On the 100 points go to step <b>4 Cut</b> and press <b>Play λ upwards</b>. Watch the broad group fall apart into single points before the two dense groups have separated.',
         'In step <b>6 Select</b> click the bars of the condensed tree and compare each stability S with the total of its children. Then switch <b>cluster_selection_method</b> to <i>leaf</i> and read how clusters and noise change.',
         'Drag <b>min_samples</b> from 3 to 20 with min_cluster_size 8 and read the core distances and the noise points. Then set min_cluster_size to 20: the tight group has only 19 points, so it can no longer be a cluster and joins the other dense group.'],
-      from: 'Session 9 · slides 20–24 (core distance and mutual reachability, the tree and stability, three settings, California) · Live Python Step 5 (slide 24)',
+      from: 'Session 9 · slides 12–16 (core distance and mutual reachability, the tree and stability, three settings, California) · Live Python Step 5 (slide 15)',
     },
     {
       cat: 'clustering-density', slug: 'evaluate-metrics', session: 9, title: 'Silhouette, Davies-Bouldin and Calinski-Harabasz', short: 'Silhouette, DB and CH scores', libs: ['cluster', 'density', 'clusterui', 'densityui'],
@@ -1022,7 +1022,7 @@ window.SIMS = {
         'Stay on <b>Two moons</b> and click <b>DBSCAN</b> (eps 0.4, min_samples 5). The adjusted Rand index is 1.00 and the scores drop to those of the true groups. Then click <b>HDBSCAN</b>.',
         'Choose <b>Blobs plus noise</b> and <b>DBSCAN</b>. Compare "all points" with "non-noise" in the table, then switch <b>Leave noise out</b> and watch the silhouette plot lose its grey group.',
         'Choose <b>Unequal blobs</b>, <b>K-means</b> with K = 3 and drag <b>Call the worst points noise</b> to 25%. Which scores improve when you only throw points away?'],
-      from: 'Session 9 · slides 27–29 (silhouette, Davies-Bouldin and Calinski-Harabasz, the noise share) · Live Python Step 6 (slide 30)',
+      from: 'Session 9 · slides 17–19 (silhouette, Davies-Bouldin and Calinski-Harabasz, the noise share) · Live Python Step 6 (slide 21)',
     },
     {
       cat: 'clustering-density', slug: 'cluster-stability', session: 9, title: 'Stability across seeds and samples', short: 'Stability across seeds, samples', libs: ['cluster', 'density', 'retail', 'clusterui', 'densityui', 'evalui'],
@@ -1039,7 +1039,7 @@ window.SIMS = {
         'Press <i>Repeat 5 times</i> on K-means and on the mixture, then set <i>Data</i> to all 5,852 customers. See how much a stability number moves from draw to draw and from sample to full data.',
         'Set <i>Data</i> to <i>Toy: two moons</i>, <i>Method</i> K-means (K = 2) and compare the stability with "ARI vs true groups"; then switch to HDBSCAN. Try <i>Toy: one round blob</i> too.',
         'Set <i>Compare fits across</i> to Runs (seeds) with K-means and change <i>Starts per fit</i> from 1 to 3 and to 10. Click squares in the heat map to see which two fits disagree and why.'],
-      from: 'Session 9 · slides 31–32 and 35 (the stability protocol, K-means stability by K) · Live Python Step 7 (slide 32)',
+      from: 'Session 9 · slide 20 (the stability protocol, K-means stability by K) · Live Python Step 7 (slide 21)',
     },
     {
       cat: 'clustering-density', slug: 'customer-scorecard', session: 9, title: 'Comparing four methods on real customers', short: 'Customer scorecard', libs: ['cluster', 'density', 'retail', 'pinned9', 'clusterui', 'densityui', 'evalui'],
@@ -1056,7 +1056,7 @@ window.SIMS = {
         'Drag <i>min_cluster_size</i> from 50 up to 300 (or press the two class buttons) and watch the Noise column and the two silhouette columns.',
         'Switch <i>How noise is scored</i> to All points and see which method Davies-Bouldin picks now.',
         'Pick HDBSCAN 300, then the Gaussian mixture, in <i>Profile and scatter of</i>: compare the revenue held by the noise group with the revenue held by the 118 Champions. Then fill in the three blanks of the recommendation and watch the self-check.'],
-      from: 'Session 9 · slides 30 and 33–34 (the scorecard, Poll 5 and its answer) · Live Python Step 6 (slide 30)',
+      from: 'Session 9 · slides 21–22 (scoring without the noise, the scorecard of five clusterings) · Live Python Steps 6 and 7 (slide 21)',
     },
     {
       cat: 'clustering-density', slug: 'choose-method', session: 9, title: 'Choosing a clustering method', short: 'Choosing a method', libs: ['cluster', 'density', 'clusterui', 'densityui', 'evalui'],
@@ -1073,7 +1073,7 @@ window.SIMS = {
         'Under <i>Start from a case</i> choose B, then A, then C, and read the ranked list each time: K-means +5, HDBSCAN +7, GMM +2.',
         'Choose <i>Round blobs</i> and move <i>K given to K-means, GMM and Ward</i> to 2, 5 and 8. DBSCAN and HDBSCAN do not move.',
         'Choose <i>Two moons with noise</i>, move <i>HDBSCAN min_cluster_size</i> to 2, 5, 15 and 40, then press <i>Run seeds 1 to 20 on this data set</i>.'],
-      from: 'Session 9 · slides 36–41 (the decision guide, pair task, Poll 6, the Assignment 2 recipe) · Live Python Step 8 (slide 38)',
+      from: 'Session 9 · slide 23 (the decision guide and the two-crescents example) · Live Python Step 8 (optional, notebook only) · the Assignment 2 task 1 recipe is on this page',
     },
   ],
 };

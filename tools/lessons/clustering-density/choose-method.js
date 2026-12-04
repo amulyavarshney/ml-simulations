@@ -39,7 +39,7 @@ module.exports = {
       `Read the table by rows. Round blobs: K-means, GMM and Ward are all at 0.99 or 1.00, so the simplest wins. Two moons with noise: only DBSCAN and HDBSCAN pass 0.8. Unequal groups that touch: the mixture scores 0.97 and the next best, DBSCAN, 0.52.`],
     result: `Three scenarios, three different methods, each decided by one trait: density with noise (A), round shape with a fixed K and centres (B), probabilities (C). On the toy shapes the best method also changes: <b>no method wins on all seven</b>. The guide predicted this: its first group held the best method on 6 of 7 shapes.` },
   read: [
-    [`Start from a case`, `Loads the ticks of a case: Poll 6 (two crescents, faulty readings, K = 2 known) or scenario A, B or C of the notebook. Any change you make sets it back to "Your own choice".`],
+    [`Start from a case`, `Loads the ticks of a case: the two crescents (faulty readings, K = 2 known) or scenario A, B or C of the notebook. Any change you make sets it back to "Your own choice".`],
     [`What do the clusters look like? / Do you know K? / the five boxes`, `What you know. "Not sure" adds nothing. A box you leave empty adds nothing either.`],
     [`Ranked methods: the circle, the name, "score +4"`, `The circle is the rank ("1=" means tied for first). The score is the sum of the table rows you ticked. The bar grows to the right (green) for a positive score and to the left (red) for a negative one.`],
     [`For: and Against: lines`, `The two best and the two worst of your ticked rows for that method, each with the reason the table gives.`],

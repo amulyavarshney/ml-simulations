@@ -83,7 +83,7 @@
   }
   const SCENARIOS = {
     custom: { label: 'Your own choice', sel: null },
-    poll: { label: 'Two crescents, a few faulty readings, K = 2 known (Poll 6)', sel: { shape: 'curved', k: 'known', noise: true } },
+    poll: { label: 'Two crescents, a few faulty readings, K = 2 known', sel: { shape: 'curved', k: 'known', noise: true } },
     A: { label: 'A: GPS pings, dense centre, sparse suburbs, stray pings', sel: { shape: 'curved', k: 'unknown', noise: true, density: true } },
     B: { label: 'B: round groups, exactly 4 segments, a centre for each', sel: { shape: 'round', k: 'known', explain: true } },
     C: { label: 'C: the probability of belonging to each segment', sel: { soft: true } },
