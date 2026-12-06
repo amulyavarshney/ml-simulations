@@ -11,6 +11,7 @@ window.SIMS = {
     { id: 'decisions', name: 'Model evaluation II: calibration, decisions and comparing models', session: '6', blurb: 'Can you trust a model\'s probabilities, how to turn them into decisions from costs, and how to say with evidence that one model is really better than another.' },
     { id: 'clustering', name: 'Clustering in practice and Gaussian mixtures', session: '8', blurb: 'K-means and hierarchical clustering and where they fail, how the features decide the clusters, Gaussian mixtures and the EM algorithm, choosing K with BIC, and turning clusters into segments a team can act on, on 5,852 real shop customers.' },
     { id: 'clustering-density', name: 'Clustering II: density-based methods and evaluating clusters', session: '9', blurb: 'DBSCAN with core, border and noise points, choosing eps with the k-distance plot, delivery hotspots on 20,640 California block groups, HDBSCAN for groups of different density, the silhouette, Davies-Bouldin and Calinski-Harabasz scores, stability across seeds and samples, a scorecard on 5,852 real customers, and how to choose a method.' },
+    { id: 'anomaly', name: 'Anomaly detection', session: '10', blurb: 'Point, contextual and collective anomalies, statistical baselines and why the z-score can miss outliers, Local Outlier Factor, Isolation Forest and the one-class SVM, and how to judge detectors under an analyst\'s daily alert budget, on 10,000 synthetic used-car listings with planted suspicious ones (made up, not real data).' },
   ],
   items: [
     /* ---------------- Session 1: PCA ---------------- */
@@ -1074,6 +1075,157 @@ window.SIMS = {
         'Choose <i>Round blobs</i> and move <i>K given to K-means, GMM and Ward</i> to 2, 5 and 8. DBSCAN and HDBSCAN do not move.',
         'Choose <i>Two moons with noise</i>, move <i>HDBSCAN min_cluster_size</i> to 2, 5, 15 and 40, then press <i>Run seeds 1 to 20 on this data set</i>.'],
       from: 'Session 9 · slide 23 (the decision guide and the two-crescents example) · Live Python Step 8 (optional, notebook only) · the Assignment 2 task 1 recipe is on this page',
+    },
+    /* ---------------- Session 10: anomaly detection (first drafts by the core agent: the page, the notes and the lesson come from the Session 10 page agents; the listings are SYNTHETIC with planted suspicious ones) ---------------- */
+    {
+      cat: 'anomaly', slug: 'anomaly-types', session: 10, title: 'Point, contextual and collective anomalies', short: 'Anomaly types', libs: ['anomaly', 'anomalyui', 'listings10'],
+      tags: ['anomaly', 'outlier', 'point anomaly', 'contextual anomaly', 'collective anomaly', 'z-score'],
+      blurb: 'See the three kinds of anomaly on used-car listings. A point anomaly stands out in one column, a contextual anomaly is ordinary overall but odd for its age, and a collective anomaly is a group of ordinary listings that is odd together. The listings are synthetic, with planted suspicious ones.',
+      notice: [
+        'Default, Contextual tab: a test listing aged 8 years with 6 thousand km. Its z-score for km is <b>−1.19</b>, inside ±3, so a one-column check calls it ordinary. But only <b>1 of the 593</b> listings aged 8 has 6.0k km or fewer (0.17%), and that one is a planted odometer rollback. The z-score of km per year is −6.39.',
+        'Move the age to 1 (<i>Same km at age 1</i>): the same 6 thousand km is ordinary, because 30 of the 581 one-year-old listings (5.2%) have so few km. The z-score of km is still −1.19. Same value, different context, different verdict. A z-score cannot even see low km: 0 km would have z = −1.32, and all 40 planted rollbacks lie between −1.28 and −0.91.',
+        'Point tab: a test price of 60 lakh has z = 10.6 and only 3 listings ask that much. But 220 listings lie beyond z = 3, and 209 of them are Luxury cars with normal prices: far from the others is not the same as wrong.',
+        'Collective tab (a made-up series, not part of the listings): 30 look-alike ads on day 40 give z = 7.40 against a usual 1.6 ads a day, although each ad alone has |z| below 0.3. A burst of 4 ads (z = 2.24) is not flagged, a burst of 5 (z = 3.03) is.',
+        'The 10,000 listings are <b>synthetic</b>: made up by us, with 150 (1.5%) suspicious ones planted, so we know the truth (tick <i>Show the planted listings</i>). Counts use all 10,000, the dots are a sample of 1,500 genuine ones. The page shows the ideas, not how real listings behave.'],
+      tryit: [
+        'Answer the Predict box, then on the Contextual tab compare <i>z-score of km (all listings)</i> (−1.19) with <i>Same age and this extreme</i> (1 of 593).',
+        'Press <i>Same km at age 1</i>: the share jumps from 0.17% to 5.2% and the verdict changes to ordinary. Press <i>Age 8, 6 thousand km</i> to go back.',
+        'Tick <i>Show the planted listings</i> and look along the bottom of the plot for the orange triangles (odometer rollbacks).',
+        'On the Point tab compare the test price 60 with 20 and 22. On the Collective tab move the burst from 30 down to 4, then to 5.'],
+      from: 'Session 10 · slides 3 to 5 (anomaly, outlier, novelty; point, contextual and collective; the four planted kinds)',
+    },
+    {
+      cat: 'anomaly', slug: 'masking-z', session: 10, title: 'z-score, robust z and IQR on the ten-price toy', short: 'Masking and robust z', libs: ['anomaly', 'anomalyui'],
+      tags: ['z-score', 'robust z-score', 'mad', 'iqr', 'masking', 'outlier'],
+      blurb: 'Ten prices, two of them far too high. The z-score misses both because the two outliers inflate the mean and the standard deviation (masking). The robust z-score and the IQR fences catch them. Change the number and size of the outliers and see why.',
+      notice: [
+        'Default: the ten prices (lakh) 4.0, 4.2, 4.1, 3.9, 4.3, 4.1, 4.0, 4.2, 41.0, 40.0 have mean 11.38 and standard deviation 14.562, so the z-score of 41 is only <b>2.034</b> and of 40 is <b>1.965</b>: both below 3, both missed. The outliers hide themselves.',
+        'Robust z uses the median 4.15 and the MAD 0.15: (x - median) / (1.4826 MAD) is <b>165.7</b> for 41 and <b>161.2</b> for 40. The IQR rule agrees: Q1 4.025, Q3 4.275, IQR 0.25, upper fence 4.65.',
+        'With n points no z-score can pass a fixed bound: sqrt(n - 1) for the population standard deviation of the class code (3.000 for n = 10), or (n - 1) / sqrt(n) for the sample standard deviation of pandas (2.846 for n = 10, and then z of 41 is 1.93). With ten points no value can ever exceed z = 3. Raise the two outliers to 400 and z stays near 2 (2.003), because outliers that grow together also grow the mean and the sd.',
+        'Even one outlier hides: drop 40 and the z-score of 41 is 2.828, still below 3. The IQR fence has a limit too: add a third high price 39 and Q3 jumps into the outliers, the upper fence becomes 48.05 and nothing is flagged, while robust z still gives 117 to 124.',
+        'On normal data z > 3 flags 0.27%, the 1.5 IQR fences flag 0.70% and robust z > 3.5 flags 0.047%.'],
+      tryit: [
+        'Click robust z: the two prices jump from about 2 to about 165.',
+        'Remove one outlier and watch the z-score of the other grow, then remove both.',
+        'Switch on the bound line and slide <i>Number of high prices</i> from 0 to 3: how far below the bound is the largest z each time?',
+        'With two high prices raise <i>Value of the highest price (lakh)</i> from 41 to 400: does the z-score ever pass 3? Then choose <i>IQR fences</i> with 3 high prices.'],
+      from: 'Session 10 · slides 6 and 7 (the z-score hides its own outliers; median and MAD; IQR fences) · Live Python Step 2 (slide 8)',
+    },
+    {
+      cat: 'anomaly', slug: 'lof-steps', session: 10, title: 'LOF by hand on the eight points', short: 'LOF by hand', libs: ['anomaly', 'anomalyui'],
+      tags: ['lof', 'local outlier factor', 'k-distance', 'reachability distance', 'local reachability density'],
+      blurb: 'Compute the Local Outlier Factor by hand on eight points on a number line: k-distance, neighbours, reachability distance, local reachability density and then the LOF. Click a point to see its arithmetic, drag a point to move it and switch k between 2 and 3.',
+      notice: [
+        'With k = 2 the points A to H = 4, 5, 6, 7, 12, 20, 25, 30 have LOF <b>1.000</b> for A to D, <b>3.667</b> for E, 0.952 for F, <b>1.292</b> for G and 0.994 for H. E is the outlier.',
+        'G is 5 away from both its neighbours F and H, just as E is 5 away from its nearest point D, yet LOF(G) = 1.29 and LOF(E) = 3.67. What counts is the distance compared with the neighbours\' own spacing: E\'s neighbours D and C are packed 1 apart (k-distances 2 and 1), G\'s neighbours F and H are spread out themselves (k-distances 8 and 10).',
+        'Local reachability density (k = 2): A to D 0.6667, E 0.1818, F 0.1538, G 0.1111, H 0.1333. The k-distances are 2, 1, 1, 2, 6, 8, 5, 10.',
+        'With k = 3 the numbers change: E 2.357, G 1.443, H 1.443, F 1.356, B and C 1.095, A and D 0.917. E is still first, but the gap to G is smaller.',
+        'The eight points are a teaching toy, not data. The values are the textbook ones (every tied point counts as a neighbour) and equal scikit-learn\'s when no distance tie lands at the k-th place. Drag E to 9 and D gets a tie: the page says so, shows E = 1.458, and scikit-learn would print 1.667.'],
+      tryit: [
+        'Click G, then E: both are 5 away from their nearest point, but the LOF is 1.29 and 3.67.',
+        'Press Start over, then Next step five times, and read the arithmetic line of E that each step adds.',
+        'Drag E (or use the Position slider) from 12 to 11, 10 and 8: LOF(E) falls to 3.000, 2.333 and 1.250. At 9 a distance tie appears.',
+        'Switch k from 2 to 3 and read which LOF values change most (F and H rise, E falls).'],
+      from: 'Session 10 · slide 12 (LOF by hand on eight points) · Live Python Step 4 (slide 13)',
+    },
+    {
+      cat: 'anomaly', slug: 'lof-density', session: 10, title: 'Local density: why one distance threshold fails', short: 'Local density and LOF', libs: ['anomaly', 'anomalyui'],
+      tags: ['lof', 'local density', 'k-distance', 'outlier', 'dbscan'],
+      blurb: 'Two clouds of different density and one test point you can drag. The distance to the k-th neighbour looks like a global number, but the LOF compares it with the neighbours\' own distances: the same gap of 1.5 from the nearest point gives LOF 3.01 next to the dense cloud and 1.12 next to the sparse one (this preset, k = 5).',
+      notice: [
+        'In this preset (57 dense and 36 sparse points, a fixed layout) a test point 1.5 from the nearest dense point has LOF <b>3.01</b> at k = 5; 1.5 from the nearest sparse point its LOF is <b>1.12</b>. Over 20 random layouts: 2.77 to 3.30 and 1.06 to 1.44.',
+        'The distance to the 5th neighbour goes the other way: 1.92 on the dense side, 4.17 on the sparse side. A distance rule that flags the dense-side point (above 1.92) also flags 35 of the 36 ordinary sparse points. A LOF rule at 3.01 flags none.',
+        'k matters. On the dense side LOF is 4.12 at k = 2, 3.01 at k = 5, 2.36 at k = 10 and 1.75 at k = 25; on the sparse side it stays between 1.11 and 1.21. On the 10,000 synthetic listings (planted by us) LOF with k = 20 puts 38 genuine listings in its top 100 (precision 0.62), k = 75 none (1.00).',
+        'The two clouds are a toy (a jittered hexagonal layout), not data. The test point is scored against the fixed clouds, as scikit-learn does with novelty=True; the values equal scikit-learn\'s.'],
+      tryit: [
+        'Press "Put the point 1.5 from the dense cloud" (LOF 3.01), then "Put the point 1.5 from the sparse cloud" (LOF 1.12): the gap is the same.',
+        'Read "Distance to the k-th neighbour" in both places: it is larger on the sparse side (4.17 against 1.92), so a distance rule picks the wrong point.',
+        'Put the point on the dense side and move k from 2 to 25: LOF falls from 4.12 to 1.75 but stays far above the sparse side.',
+        'Click in the middle of each cloud: LOF is about 1 in both (1.05 and 0.97 at the centres), although the distance to the 5th neighbour is 0.40 in one and 1.83 in the other.'],
+      from: 'Session 10 · slide 11 (LOF compares a point\'s density with its neighbours\' density)',
+    },
+    {
+      cat: 'anomaly', slug: 'isolation-trees', session: 10, title: 'Random cuts, path length and score', short: 'Isolation trees', libs: ['anomaly', 'anomalyui'],
+      tags: ['isolation forest', 'path length', 'random cuts', 'anomaly score', 'c(n)'],
+      blurb: 'Isolate a point with random cuts: an outlier is alone after a cut or two, an ordinary point needs many. Watch the cuts, record the path length, run 200 trees and turn the mean path length into the anomaly score 2^(-E[h] / c(n)).',
+      notice: [
+        'On the toy 1, 2, 3, 4, 5, 6, 7, 20 (no depth limit) the exact expected path length of 20 is <b>1.37</b> (score <b>0.750</b>) and of 4 it is <b>4.48</b> (score 0.390). The point 20 is alone after the first cut 68% of the time (13 of 19) and after at most two cuts 95% of the time; the point 4 needs four or more cuts 83% of the time.',
+        'A forest of 200 trees is a fresh random draw: over 200 fresh forests the mean path of 20 ranged from 1.28 to 1.45 (score 0.737 to 0.763) and of 4 from 4.32 to 4.63 (0.377 to 0.403), 95% of the time. It does not reproduce the random numbers of scikit-learn, and scikit-learn\'s <code>score_samples</code> returns the NEGATIVE of this score.',
+        'c(n) = 2 (ln(n - 1) + 0.5772) - 2 (n - 1) / n scales the path: c(2) = 1, c(8) = 3.296, c(256) = 10.245. E[h] = c(n) gives the score 0.5. scikit-learn stops a tree at depth ceil(log2 n), which is 3 for these eight points: the middle points then get 4.0 to 4.2 (the point 4: 4.22) and 20 stays at 1.37.',
+        'Points per tree matter. With only 4 of the 8 points in each tree the point 20 scores about 0.56 and the point 4 about 0.39 (0.750 and 0.390 with all 8; mean of 100 forests). On the 10,000 synthetic listings (context features, class run) precision@100 is 0.052 at 64 points per tree, 0.458 at 256 (seed 0: 0.48), 0.778 at 1,024 and 0.890 at 10,000 (mean of 5 seeds).',
+        'In the 2-D toy (30 blob points and 3 distant ones, c(33) = 6.147) the first forest the page builds gives the distant points scores 0.70 to 0.75 and the blob points 0.34 to 0.55 (median 0.40).'],
+      tryit: [
+        'Press Isolate this point on 20 several times: usually 1 or 2 cuts. Then choose the point 4 with the slider and isolate it: 4 or more cuts.',
+        'Press Run 200 trees: the first forest gives 20 a mean path of 1.42 (score 0.742) and 4 a mean path of 4.45 (score 0.392). The exact values are 1.37 and 4.48.',
+        'Choose 4 points per tree under Points per tree and run 200 trees again: the score of 20 falls to about 0.56 and the gap to the other points shrinks.',
+        'Switch to the 2-D toy, isolate the distant point D1 and then a blob point: the distant point needs far fewer cuts.'],
+      from: 'Session 10 · slides 15 and 16 (Isolation Forest: few cuts, path length and score) · Live Python Step 5 (slide 18)',
+    },
+    {
+      cat: 'anomaly', slug: 'ocsvm-boundary', session: 10, title: 'One-class SVM: nu and gamma', short: 'One-class SVM', libs: ['anomaly', 'anomalyui'],
+      tags: ['one-class svm', 'nu', 'gamma', 'support vectors', 'novelty detection'],
+      blurb: 'Fit a one-class SVM to a blob of points (1,000 by default, 100 to 1,000 on the page) plus 8 distant ones. nu is an upper bound on the share of points called outliers and a lower bound on the share of support vectors; gamma sets how tightly the boundary wraps the data. Scale the features first.',
+      notice: [
+        'The nu property: flagged share ≤ nu ≤ support-vector share, checked at every setting. On the default toy (1,000 blob points plus 8 distant ones, features scaled, gamma "scale" = 0.5) nu = 0.02 flags <b>1.1%</b> (11 of 1,008) with 3.7% support vectors; nu = 0.05 flags <b>4.1%</b> with 6.0%; nu = 0.2 flags <b>19.3%</b> (195) with 20.5%. Over 20 random blobs the flagged share ranged 0.8 to 1.1%, 3.7 to 4.4% and 19.3 to 19.6%.',
+        'The bounds are loose when nu × n is small. With 200 blob points (208 in all) nu = 0.02 and 0.05 flag nothing: the 26 support vectors all sit exactly on the boundary (f = 0). The flagged share starts to follow nu from about nu = 0.065; at nu = 0.2 it is 17.8% (37 of 208).',
+        'A large gamma wraps each point. With 208 points at nu = 0.2 the flagged share falls from 19.7% (gamma 0.05) to 7.2% (gamma 5) while the support-vector share rises from 20.7% to 42.3%. gamma "scale" = 1 / (n_features × variance): 0.500 for two scaled features, 0.3333 for the three standardised listing features.',
+        'Scale the features first: with feature 2 in units 10 times larger and no scaling, a fixed gamma of 0.5 flags nothing (0 of 1,008) and makes 200 points support vectors; scaled, the same gamma flags 41 at nu = 0.05.',
+        'The fit is libsvm\'s, like scikit-learn\'s: in 8 settings the decision values agree to 1.6e-4 or better and the support vectors are the same. scikit-learn\'s <code>predict</code> also calls points with f of about −1e-9 outliers (26 of 1,008 at nu = 0.02, the page 11). On the 10,000 synthetic listings (class run, planted suspicious ones) nu = 0.02 flags 2.01% with 2.13% support vectors.'],
+      tryit: [
+        'Move nu from 0.02 to 0.2: the flagged share goes from 1.1% to 19.3%. It stays at or below nu, and the support-vector share stays at or above it.',
+        'Choose 200 points in the blob and move nu from 0.05 to 0.07: nothing is flagged at 0.05, all 8 distant points at 0.07.',
+        'Untick gamma = "scale", drag gamma to 5 and read the shares at nu = 0.2 with 200 points: 7.2% flagged, 42.3% support vectors.',
+        'Set Unit of feature 2 to 10 times larger, untick Scale both features first and gamma = "scale", and set gamma to about 0.5: nothing is flagged.'],
+      from: 'Session 10 · slide 17 (one-class SVM and nu) · Live Python Step 6 (slide 18)',
+    },
+    {
+      cat: 'anomaly', slug: 'alert-budget', session: 10, title: 'Precision@k and recall@k on the listings', short: 'Alert budget', libs: ['anomaly', 'anomalyui', 'listings10', 'pinned10'],
+      tags: ['precision at k', 'recall at k', 'alert budget', 'roc auc', 'average precision'],
+      blurb: 'Analysts can read 100 listings a day. Move the budget k and watch precision@k and recall@k of four detectors on 10,000 synthetic listings with 150 planted suspicious ones. A perfect detector reaches recall 0.667 at k = 100.',
+      notice: [
+        'At k = 100 LOF k=75 has precision <b>1.00</b> and recall <b>0.667</b>, the most any detector can reach because 100 / 150 = 0.667. The one-class SVM has 0.86 and 0.573, Isolation Forest 0.48 and 0.320, robust z 0.22 and 0.147.',
+        'At k = 150, the number of suspicious listings, precision and recall are equal (LOF 0.94, one-class SVM 0.653). Past 150 they trade off: at k = 300 LOF has precision 0.497 and recall 0.993.',
+        '<b>ROC AUC flatters when positives are rare:</b> the Isolation Forest and the one-class SVM both have ROC AUC 0.950, yet only 48 and 86 of their top 100 are suspicious (average precision 0.318 and 0.715). A random list has precision 0.015.',
+        'Precision@k you get by reading the alerts. Recall needs a labelled random sample: 2,000 listings hold 26 suspicious ones, LOF\'s top 100 holds 20 of them, so the estimate is 0.769 with a 95% interval of 0.564 to 0.910 (the true recall is 0.667).',
+        'The listings are synthetic and the 150 suspicious ones are planted by us. These are the class scores (scikit-learn 1.9.1, seed 0): the ranking holds for this table and these planted kinds, not for real listings.'],
+      tryit: [
+        'Drag the budget from 100 to 300: precision falls, recall rises, and at 150 they are equal.',
+        'Set k = 100, pick each detector in turn and read its bars of kinds found: which kinds does it miss completely?',
+        'Compare the ROC AUC, the average precision and the precision@100 of the Isolation Forest and the one-class SVM.'],
+      from: 'Session 10 · slides 19 and 21 (precision@k, recall@k and the alert budget) · Live Python Step 7 (slide 20)',
+    },
+    {
+      cat: 'anomaly', slug: 'detector-scorecard', session: 10, title: 'Detectors by kind: the scorecard', short: 'Detector scorecard', libs: ['anomaly', 'anomalyui', 'listings10', 'pinned10'],
+      tags: ['scorecard', 'lof', 'isolation forest', 'one-class svm', 'robust z', 'features', 'k'],
+      blurb: 'Twelve detectors by kind of suspicious listing at the budget you choose, with the settings sweeps: LOF k, one-class SVM nu and gamma, Isolation Forest over ten seeds and over max_samples. Each detector has a blind spot, and the features decide what a detector can see.',
+      notice: [
+        'The 10,000 listings are synthetic and the 150 suspicious ones are planted by us, so the ranking holds for this table, these features and these planted kinds only. At k = 100 the kinds found (bait, rollback, price typo, km typo, genuine) are: z-score 0, 0, 12, 14, 74; LOF k=75 28, 30, 35, 7, 0; Isolation Forest 2, 27, 16, 3, 52; one-class SVM 9, 25, 35, 17, 14; the residual model 45, 2, 35, 18, 0.',
+        '<b>Each detector has a blind spot.</b> The baselines and Isolation Forest miss bait. LOF finds bait, typos and rollbacks but only 7 of the 30 km typos. The residual model finds all 45 baits and 35 typos but only 2 rollbacks.',
+        'Averaging does not always help: the rank average of LOF, Isolation Forest and one-class SVM has precision 0.75, below LOF alone (1.00). A weak detector dilutes a strong one.',
+        '<b>Features decide.</b> On the raw columns Isolation Forest falls from 0.48 to 0.07, while LOF k=75 stays at 1.00 and the one-class SVM at 0.82. The forest mostly flags the rare Luxury segment there (77 of its 100 alerts), because the list-price column has only five values.',
+        'Settings matter: LOF k = 5, 20, 75 gives precision@100 0.19, 0.62, 1.00. The label-free rule (stop when two neighbouring k share at least 90 of the top 100) picks k = 75. Isolation Forest over seeds 0 to 9 gives 0.38 to 0.50 (mean 0.44), and over max_samples 64, 256 (default), 1,024 and 10,000 it gives 0.052, 0.458, 0.778 and 0.890 (mean of 5 seeds).'],
+      tryit: [
+        'Switch the features to raw columns: Isolation Forest falls from 0.48 to 0.07 while LOF stays at 1.00.',
+        'Change the budget from 100 to 150 and read which kinds each detector adds.',
+        'Open the LOF k sweep and find the first k where two neighbouring lists share at least 90 listings.',
+        'Open the Isolation Forest max_samples sweep and compare 256 points per tree (the default) with 1,024.'],
+      from: 'Session 10 · slides 9, 14, 18 and 21 (detectors by kind, the LOF k rule, features decide, ROC AUC) · Live Python Step 7 (slide 20)',
+    },
+    {
+      cat: 'anomaly', slug: 'labels-combine', session: 10, title: 'Supervised on top, the new trick and the quota', short: 'Labels and the quota', libs: ['anomaly', 'anomalyui', 'listings10', 'pinned10'],
+      tags: ['supervised', 'random forest', 'new trick', 'quota', 'alert budget', 'labels'],
+      blurb: 'This month brings 5,000 synthetic listings and a budget of 50 alerts. A random forest trained on the history is very precise but has never seen the new odometer-rollback trick. Reserve part of the budget for LOF and count how many rollbacks you catch.',
+      notice: [
+        'History (listings 1 to 5,000): 52 labelled suspicious (bait 22, price typo 17, km typo 13). The 23 odometer rollbacks were never spotted, so they sit in the training set labelled genuine.',
+        'This month: 75 suspicious (bait 23, rollback 17, price typo 18, km typo 17). The random forest has precision@50 <b>0.94</b> but catches <b>0 of the 17 rollbacks</b>. With the three anomaly scores added as features it reaches precision 1.00 and still 0 rollbacks.',
+        'Reserve part of the budget: 40 alerts from the forest and 10 from LOF give precision <b>1.00</b> and <b>5 rollbacks</b> (with the one-class SVM 0.98 and 3, with Isolation Forest 0.90 and 4). LOF alone (quota 50) gives 1.00 and 12 (Isolation Forest 0.44 and 10, one-class SVM 0.82 and 9). A rank average of the forest and LOF gives 0 rollbacks: the detector\'s best are drowned out.',
+        'Precision alone hides the new trick: track which kinds you find, and keep a quota for the unsupervised detector. Labels you collect are biased towards what the detector already shows.',
+        'The listings are synthetic and the suspicious ones are planted by us. The supervised and the unsupervised results are measured on the same 5,000 listings. The best possible precision@50 is 1.0 and the best possible recall is 50 / 75 = 0.667.'],
+      tryit: [
+        'Set the quota to 0: 0 of 17 rollbacks. Set it to 10: 5 are caught at no loss of precision. Set it to 50: 12.',
+        'Read the kinds found at quota 10 and compare them with quota 0: the 3 genuine alerts and 3 km typos make room for 5 rollbacks and 1 price typo.',
+        'Change the detector from LOF to the one-class SVM and to Isolation Forest at quota 10, then look at the row "Average of the two ranks" in the table.'],
+      from: 'Session 10 · slide 22 (a supervised model learns yesterday\'s tricks; keep a quota for a detector) · Live Python Step 8 (notebook only)',
     },
   ],
 };
