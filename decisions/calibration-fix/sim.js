@@ -79,8 +79,8 @@
   function drawRep() {
     Rp.plot.redraw();
     if (!rep) { rnote.innerHTML = 'Press “Repeat on ' + NREP + ' new datasets” to measure it for ' + MODELS[model].label + '.'; return; }
-    const a = rep.acc, n = rep.done, worse = (j) => a.iso[j].filter((q, i) => q.brier > a.platt[j][i].brier).length, j100 = MS.indexOf(100), j2000 = MS.indexOf(2000);
-    rnote.innerHTML = '<b>' + MODELS[model].label + ', ' + n + ' datasets.</b> Isotonic regression had a worse Brier score than Platt scaling on <b>' + worse(j100) + ' of ' + n + '</b> datasets with 100 calibration rows and on <b>' + worse(j2000) + ' of ' + n + '</b> with 2,000. Calibrating on the ' + NTR + ' training rows instead of fresh rows: calibration error <b>' + UI.f(mean(a.tp, 'ece'), 3) + '</b> for Platt and <b>' + UI.f(mean(a.ti, 'ece'), 3) + '</b> for isotonic, against <b>' + UI.f(mean(a.platt[MS.indexOf(500)], 'ece'), 3) + '</b> and <b>' + UI.f(mean(a.iso[MS.indexOf(500)], 'ece'), 3) + '</b> with 500 fresh rows.';
+    const a = rep.acc, n = rep.done, worse = (j) => a.iso[j].filter((q, i) => q.brier > a.platt[j][i].brier).length, j100 = MS.indexOf(100), j500 = MS.indexOf(500), j2000 = MS.indexOf(2000);
+    rnote.innerHTML = '<b>' + MODELS[model].label + ', ' + n + ' datasets.</b> Isotonic regression had a worse Brier score than Platt scaling on <b>' + worse(j100) + ' of ' + n + '</b> datasets with 100 calibration rows, on <b>' + worse(j500) + ' of ' + n + '</b> with 500 and on <b>' + worse(j2000) + ' of ' + n + '</b> with 2,000. Calibrating on the ' + NTR + ' training rows instead of fresh rows: calibration error <b>' + UI.f(mean(a.tp, 'ece'), 3) + '</b> for Platt and <b>' + UI.f(mean(a.ti, 'ece'), 3) + '</b> for isotonic, against <b>' + UI.f(mean(a.platt[MS.indexOf(500)], 'ece'), 3) + '</b> and <b>' + UI.f(mean(a.iso[MS.indexOf(500)], 'ece'), 3) + '</b> with 500 fresh rows.';
   }
   Rp.plot.draw = (p) => {
     const col = p.col; const key = metric, nm = { brier: 'Brier score', ece: 'calibration error', ll: 'log-loss' }[key];
